@@ -161,7 +161,15 @@ function alertText(options) {
     });
 }
 
+function isOnlyCollections(elements) {
+    return elements.length > 0 && elements.every(element =>
+        dom.parentWithAttribute(element, 'data-id')?.getAttribute('data-type') === BaseItemKind.BoxSet);
+}
+
 function deleteItems(apiClient, itemIds) {
+    // Deleting a collection does not delete any media files
+    const onlyCollections = isOnlyCollections(selectedElements);
+
     return new Promise((resolve, reject) => {
         let msg = globalize.translate('ConfirmDeleteItem');
         let title = globalize.translate('HeaderDeleteItem');
@@ -169,6 +177,11 @@ function deleteItems(apiClient, itemIds) {
         if (itemIds.length > 1) {
             msg = globalize.translate('ConfirmDeleteItems');
             title = globalize.translate('HeaderDeleteItems');
+        }
+
+        if (onlyCollections) {
+            msg = globalize.translate(itemIds.length > 1 ? 'ConfirmDeleteCollections' : 'ConfirmDeleteCollection');
+            title = globalize.translate(itemIds.length > 1 ? 'HeaderDeleteCollections' : 'HeaderDeleteCollection');
         }
 
         confirm(msg, title).then(() => {
