@@ -6,6 +6,7 @@ import type { AxiosRequestConfig } from 'axios';
 
 import { useApi } from 'hooks/useApi';
 
+import { requireList } from '../utils/requireList';
 import { QueryKey } from './queryKey';
 
 const fetchConfigurationPages = async (
@@ -15,7 +16,7 @@ const fetchConfigurationPages = async (
 ) => {
     const response = await getPluginApi(api)
         .getConfigurationPages(params, options);
-    return response.data;
+    return requireList(response.data);
 };
 
 const getConfigurationPagesQuery = (

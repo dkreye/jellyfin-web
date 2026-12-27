@@ -5,6 +5,7 @@ import type { AxiosRequestConfig } from 'axios';
 
 import { useApi } from 'hooks/useApi';
 
+import { requireList } from '../utils/requireList';
 import { QueryKey } from './queryKey';
 
 const fetchPlugins = async (
@@ -12,7 +13,7 @@ const fetchPlugins = async (
     options?: AxiosRequestConfig
 ) => {
     const response = await getPluginApi(api).getPlugins(options);
-    return response.data;
+    return requireList(response.data);
 };
 
 const getPluginsQuery = (

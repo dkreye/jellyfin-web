@@ -2,6 +2,7 @@ import type { Api } from '@jellyfin/sdk';
 import { queryOptions, useQuery } from '@tanstack/react-query';
 import type { AxiosRequestConfig } from 'axios';
 import { useApi } from 'hooks/useApi';
+import { requireList } from '../utils/requireList';
 import { QueryKey } from './queryKey';
 import { getPluginApi } from '@jellyfin/sdk/lib/utils/api/plugin-api';
 
@@ -11,7 +12,7 @@ const fetchRepositories = async (
 ) => {
     const response = await getPluginApi(api)
         .getRepositories(options);
-    return response.data;
+    return requireList(response.data);
 };
 
 const getRepositoriesQuery = (
