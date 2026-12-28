@@ -13,7 +13,7 @@ import { LibraryTabContent } from 'types/libraryTabContent';
 
 import { LibraryRoutes } from '../constants/libraryRoutes';
 import { isLibraryPath } from '../utils/path';
-import { getDefaultLibraryViewSettings, getSettingsKey } from '../utils/settings';
+import { getDefaultLibraryViewSettings, getSettingsKey, parseLibraryViewSettings } from '../utils/settings';
 import { getViewContent } from '../utils/viewContent';
 
 interface LibraryState {
@@ -49,7 +49,8 @@ export const LibraryProvider: FC<PropsWithChildren<unknown>> = ({ children }) =>
     const settingsViewType = viewType ?? LibraryTab.Movies;
     const [viewSettings, setViewSettings] = useLocalStorage<LibraryViewSettings>(
         getSettingsKey(settingsViewType, settingsKey),
-        getDefaultLibraryViewSettings(settingsViewType)
+        getDefaultLibraryViewSettings(settingsViewType),
+        { deserializer: value => parseLibraryViewSettings(settingsViewType, value) }
     );
 
     const itemsResult = useGetItemsViewByType(

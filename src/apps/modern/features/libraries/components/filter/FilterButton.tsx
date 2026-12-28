@@ -17,11 +17,17 @@ import Typography from '@mui/material/Typography';
 import { useGetQueryFilters, useGetQueryFiltersLegacy, useGetStudios } from 'hooks/useFetchItems';
 import globalize from 'lib/globalize';
 
+import FilterPresence from './FilterPresence';
+import FilterText from './FilterText';
 import FiltersAudioLanguages from './FiltersAudioLanguages';
+import FiltersDuplicates from './FiltersDuplicates';
+import FiltersDynamicRanges from './FiltersDynamicRanges';
 import FiltersFeatures from './FiltersFeatures';
 import FiltersGenres from './FiltersGenres';
+import FiltersMatched from './FiltersMatched';
 import FiltersOfficialRatings from './FiltersOfficialRatings';
 import FiltersEpisodesStatus from './FiltersEpisodesStatus';
+import FiltersResolutions from './FiltersResolutions';
 import FiltersSeriesStatus from './FiltersSeriesStatus';
 import FiltersStatus from './FiltersStatus';
 import FiltersStudios from './FiltersStudios';
@@ -102,7 +108,9 @@ const FilterButton: FC<FilterButtonProps> = ({
 
     const { data: filtersLegacy } = useGetQueryFiltersLegacy(parentId, itemType);
     const { data: filters } = useGetQueryFilters(parentId, itemType);
-    const { data: studios } = useGetStudios(parentId, itemType);
+    // Artists are queried another way, which only knows whole names
+    const hasLists = viewType === LibraryTab.Artists || viewType === LibraryTab.AlbumArtists;
+    const { data: studios } = useGetStudios(hasLists ? parentId : null, itemType);
 
     const handleChange =
         (panel: string) =>
@@ -155,6 +163,28 @@ const FilterButton: FC<FilterButtonProps> = ({
             || viewType === LibraryTab.Series
             || viewType === LibraryTab.Episodes
         );
+    };
+
+    const isFiltersMatchedEnabled = () => {
+        return (
+            viewType === LibraryTab.Movies
+            || viewType === LibraryTab.Series
+            || viewType === LibraryTab.Collections
+            || viewType === LibraryTab.Mixed
+        );
+    };
+
+    const isFiltersDuplicatesEnabled = () => {
+        return (
+            viewType === LibraryTab.Movies
+            || viewType === LibraryTab.Series
+            || viewType === LibraryTab.Episodes
+            || viewType === LibraryTab.Mixed
+        );
+    };
+
+    const isFiltersEditionEnabled = () => {
+        return viewType === LibraryTab.Movies || viewType === LibraryTab.Series;
     };
 
     const isFiltersSeriesStatusEnabled = () => {
@@ -223,8 +253,73 @@ const FilterButton: FC<FilterButtonProps> = ({
                             libraryViewSettings={libraryViewSettings}
                             setLibraryViewSettings={setLibraryViewSettings}
                         />
+                        {isFiltersMatchedEnabled() && (
+                            <FiltersMatched
+                                libraryViewSettings={libraryViewSettings}
+                                setLibraryViewSettings={setLibraryViewSettings}
+                            />
+                        )}
+                        {isFiltersDuplicatesEnabled() && (
+                            <FiltersDuplicates
+                                libraryViewSettings={libraryViewSettings}
+                                setLibraryViewSettings={setLibraryViewSettings}
+                            />
+                        )}
                     </AccordionDetails>
                 </Accordion>
+                {isFiltersEditionEnabled() && (
+                    <Accordion
+                        expanded={expanded === 'filtersEdition'}
+                        onChange={handleChange('filtersEdition')}
+                    >
+                        <AccordionSummary
+                            aria-controls='filtersEdition-content'
+                            id='filtersEdition-header'
+                        >
+                            <Typography>
+                                {globalize.translate('Edition')}
+                            </Typography>
+                        </AccordionSummary>
+                        <AccordionDetails>
+                            <FilterPresence
+                                name='HasEdition'
+                                labelWith='WithEdition'
+                                labelWithout='WithoutEdition'
+                                libraryViewSettings={libraryViewSettings}
+                                setLibraryViewSettings={setLibraryViewSettings}
+                            />
+                            <FilterText
+                                name='Edition'
+                                label='Edition'
+                                libraryViewSettings={libraryViewSettings}
+                                setLibraryViewSettings={setLibraryViewSettings}
+                            />
+                        </AccordionDetails>
+                    </Accordion>
+                )}
+                {isFiltersDuplicatesEnabled() && (
+                    <Accordion
+                        expanded={expanded === 'filtersOverview'}
+                        onChange={handleChange('filtersOverview')}
+                    >
+                        <AccordionSummary
+                            aria-controls='filtersOverview-content'
+                            id='filtersOverview-header'
+                        >
+                            <Typography>
+                                {globalize.translate('Overview')}
+                            </Typography>
+                        </AccordionSummary>
+                        <AccordionDetails>
+                            <FilterText
+                                name='Overview'
+                                label='Overview'
+                                libraryViewSettings={libraryViewSettings}
+                                setLibraryViewSettings={setLibraryViewSettings}
+                            />
+                        </AccordionDetails>
+                    </Accordion>
+                )}
                 {isFiltersSeriesStatusEnabled() && (
                     <Accordion
                         expanded={expanded === 'filtersSeriesStatus'}
@@ -288,6 +383,54 @@ const FilterButton: FC<FilterButtonProps> = ({
                         </AccordionSummary>
                         <AccordionDetails>
                             <FiltersFeatures
+                                libraryViewSettings={libraryViewSettings}
+                                setLibraryViewSettings={
+                                    setLibraryViewSettings
+                                }
+                            />
+                        </AccordionDetails>
+                    </Accordion>
+                )}
+
+                {isFiltersFeaturesEnabled() && (
+                    <Accordion
+                        expanded={expanded === 'filtersResolutions'}
+                        onChange={handleChange('filtersResolutions')}
+                    >
+                        <AccordionSummary
+                            aria-controls='filtersResolutions-content'
+                            id='filtersResolutions-header'
+                        >
+                            <Typography>
+                                {globalize.translate('MediaInfoResolution')}
+                            </Typography>
+                        </AccordionSummary>
+                        <AccordionDetails>
+                            <FiltersResolutions
+                                libraryViewSettings={libraryViewSettings}
+                                setLibraryViewSettings={
+                                    setLibraryViewSettings
+                                }
+                            />
+                        </AccordionDetails>
+                    </Accordion>
+                )}
+
+                {isFiltersFeaturesEnabled() && (
+                    <Accordion
+                        expanded={expanded === 'filtersDynamicRanges'}
+                        onChange={handleChange('filtersDynamicRanges')}
+                    >
+                        <AccordionSummary
+                            aria-controls='filtersDynamicRanges-content'
+                            id='filtersDynamicRanges-header'
+                        >
+                            <Typography>
+                                {globalize.translate('DynamicRange')}
+                            </Typography>
+                        </AccordionSummary>
+                        <AccordionDetails>
+                            <FiltersDynamicRanges
                                 libraryViewSettings={libraryViewSettings}
                                 setLibraryViewSettings={
                                     setLibraryViewSettings
@@ -398,15 +541,20 @@ const FilterButton: FC<FilterButtonProps> = ({
                                     </Typography>
                                 </AccordionSummary>
                                 <AccordionDetails>
-                                    <FiltersTags
-                                        tagsOptions={filtersLegacy.Tags}
-                                        libraryViewSettings={
-                                            libraryViewSettings
-                                        }
-                                        setLibraryViewSettings={
-                                            setLibraryViewSettings
-                                        }
-                                    />
+                                    {hasLists ? (
+                                        <FiltersTags
+                                            tagsOptions={filtersLegacy.Tags}
+                                            libraryViewSettings={libraryViewSettings}
+                                            setLibraryViewSettings={setLibraryViewSettings}
+                                        />
+                                    ) : (
+                                        <FilterText
+                                            name='Tag'
+                                            label='Tags'
+                                            libraryViewSettings={libraryViewSettings}
+                                            setLibraryViewSettings={setLibraryViewSettings}
+                                        />
+                                    )}
                                 </AccordionDetails>
                             </Accordion>
                         )}
@@ -439,7 +587,7 @@ const FilterButton: FC<FilterButtonProps> = ({
                         )}
                     </>
                 )}
-                {isFiltersStudiosEnabled() && studios && studios.length > 0 && (
+                {isFiltersStudiosEnabled() && (!hasLists || !!studios?.length) && (
                     <Accordion
                         expanded={expanded === 'filtersStudios'}
                         onChange={handleChange('filtersStudios')}
@@ -453,13 +601,29 @@ const FilterButton: FC<FilterButtonProps> = ({
                             </Typography>
                         </AccordionSummary>
                         <AccordionDetails>
-                            <FiltersStudios
-                                studiosOptions={studios}
-                                libraryViewSettings={libraryViewSettings}
-                                setLibraryViewSettings={
-                                    setLibraryViewSettings
-                                }
-                            />
+                            {hasLists && studios ? (
+                                <FiltersStudios
+                                    studiosOptions={studios}
+                                    libraryViewSettings={libraryViewSettings}
+                                    setLibraryViewSettings={setLibraryViewSettings}
+                                />
+                            ) : (
+                                <>
+                                    <FilterPresence
+                                        name='HasStudio'
+                                        labelWith='WithStudio'
+                                        labelWithout='WithoutStudio'
+                                        libraryViewSettings={libraryViewSettings}
+                                        setLibraryViewSettings={setLibraryViewSettings}
+                                    />
+                                    <FilterText
+                                        name='Studio'
+                                        label='Studios'
+                                        libraryViewSettings={libraryViewSettings}
+                                        setLibraryViewSettings={setLibraryViewSettings}
+                                    />
+                                </>
+                            )}
                         </AccordionDetails>
                     </Accordion>
                 )}

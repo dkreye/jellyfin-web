@@ -7,9 +7,6 @@ import Checkbox from '@mui/material/Checkbox';
 import { LibraryViewSettings, VideoBasicFilter } from 'types/library';
 
 const videoBasicFilterOptions = [
-    { label: 'SD', value: VideoBasicFilter.IsSD },
-    { label: 'HD', value: VideoBasicFilter.IsHD },
-    { label: '4K', value: VideoBasicFilter.Is4K },
     { label: '3D', value: VideoBasicFilter.Is3D }
 ];
 
