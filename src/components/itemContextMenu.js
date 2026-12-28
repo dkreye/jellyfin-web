@@ -274,6 +274,14 @@ export async function getCommands(options) {
         });
     }
 
+    if (options.identify !== false && itemHelper.canUnmatch(user, item)) {
+        commands.push({
+            name: globalize.translate('Unmatch'),
+            id: 'unmatch',
+            icon: 'link_off'
+        });
+    }
+
     if (item.MediaSources && options.moremediainfo !== false) {
         commands.push({
             name: globalize.translate('MoreMediaInfo'),
@@ -524,6 +532,11 @@ function executeCommand(item, id, options) {
             case 'identify':
                 import('./itemidentifier/itemidentifier').then((itemIdentifier) => {
                     itemIdentifier.show(itemId, serverId).then(getResolveFunction(resolve, id, true), getResolveFunction(resolve, id));
+                });
+                break;
+            case 'unmatch':
+                import('./unmatchdialog/unmatchdialog').then(({ showUnmatchDialog }) => {
+                    showUnmatchDialog([ item ], serverId).then(isChanged => getResolveFunction(resolve, id, isChanged)());
                 });
                 break;
             case 'moremediainfo':
