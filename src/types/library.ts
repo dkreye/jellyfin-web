@@ -26,22 +26,53 @@ export enum EpisodeFilter {
 }
 
 export enum VideoBasicFilter {
-    IsSD = 'IsSD',
-    IsHD = 'IsHD',
-    Is4K = 'Is4K',
     Is3D = 'Is3D'
 }
 
-export interface Filters {
+export enum DynamicRange {
+    SDR = 'SDR',
+    HDR10 = 'HDR10',
+    HDR10Plus = 'HDR10Plus',
+    HLG = 'HLG',
+    DolbyVision = 'DolbyVision'
+}
+
+export enum MatchFilter {
+    Matched = 'Matched',
+    NotMatched = 'NotMatched'
+}
+
+/** Each one is a part of a name, or words for the overview. */
+export interface TextFilters {
+    Edition?: string;
+    Overview?: string;
+    Studio?: string;
+    Tag?: string;
+}
+
+/** Whether the items have one, or none. */
+export interface PresenceFilters {
+    HasEdition?: boolean;
+    HasStudio?: boolean;
+}
+
+export interface Filters extends PresenceFilters, TextFilters {
     Features?: FeatureFilters[];
     Genres?: string[];
+    HasMultipleVersions?: boolean;
+    Match?: MatchFilter;
     OfficialRatings?: string[];
     EpisodeFilter?: EpisodeFilter[];
     Status?: ItemFilter[];
     EpisodesStatus?: string[];
+    /** Each one reaches up to the next, the lowest includes everything smaller. */
+    Resolutions?: number[];
     SeriesStatus?: SeriesStatus[];
+    /** Only for artists, everything else has the text. */
     StudioIds?: string[];
+    /** Only for artists, everything else has the text. */
     Tags?: string[];
+    DynamicRanges?: DynamicRange[];
     VideoBasicFilter?: VideoBasicFilter[];
     VideoTypes?: VideoType[];
     Years?: number[];

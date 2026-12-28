@@ -3,7 +3,7 @@ import { ImageType } from '@jellyfin/sdk/lib/generated-client/models/image-type'
 import { ItemSortBy } from '@jellyfin/sdk/lib/generated-client/models/item-sort-by';
 import { SortOrder } from '@jellyfin/sdk/lib/generated-client/models/sort-order';
 
-import { type ParentId, ViewMode, type LibraryViewSettings } from 'types/library';
+import { type ParentId, VideoBasicFilter, ViewMode, type LibraryViewSettings } from 'types/library';
 import { LibraryTab } from 'types/libraryTab';
 
 export const getDefaultSortBy = (viewType: LibraryTab): ItemSortBy[] => {
@@ -24,6 +24,25 @@ export const getDefaultLibraryViewSettings = (viewType: LibraryTab): LibraryView
         SortBy: getDefaultSortBy(viewType),
         SortOrder: SortOrder.Ascending,
         StartIndex: 0
+    };
+};
+
+/** Reads stored settings without the filters that no longer exist, as nobody could uncheck them. */
+export const parseLibraryViewSettings = (viewType: LibraryTab, value: string): LibraryViewSettings => {
+    const settings: LibraryViewSettings = JSON.parse(value);
+    if (!settings.Filters) return settings;
+
+    const { StudioIds, Tags, VideoBasicFilter: basicFilters, ...filters } = settings.Filters;
+    const validBasicFilters = basicFilters?.filter(filter => Object.values(VideoBasicFilter).includes(filter));
+    const hasLists = viewType === LibraryTab.Artists || viewType === LibraryTab.AlbumArtists;
+
+    return {
+        ...settings,
+        Filters: {
+            ...filters,
+            ...(hasLists && { StudioIds, Tags }),
+            VideoBasicFilter: validBasicFilters?.length ? validBasicFilters : undefined
+        }
     };
 };
 

@@ -21,7 +21,7 @@ import { useMutation, useQuery } from '@tanstack/react-query';
 import datetime from 'scripts/datetime';
 
 import { type JellyfinApiContext, useApi } from './useApi';
-import { getAlphaPickerQuery, getFieldsQuery, getFiltersQuery, getLimitQuery } from 'utils/items';
+import { getAlphaPickerQuery, getFieldsQuery, getFiltersQuery, getJellyfinPlusQuery, getLimitQuery } from 'utils/items';
 import { getProgramSections, getSuggestionSections } from 'utils/sections';
 
 import type { LibraryViewSettings, ParentId } from 'types/library';
@@ -346,6 +346,7 @@ const fetchGetItemsViewByType = async (
                         startIndex: libraryViewSettings.StartIndex
                     },
                     {
+                        params: getJellyfinPlusQuery(libraryViewSettings),
                         signal: options?.signal
                     }
                 );

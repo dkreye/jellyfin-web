@@ -3,26 +3,12 @@ import { ImageType } from '@jellyfin/sdk/lib/generated-client/models/image-type'
 
 import * as userSettings from 'scripts/settings/userSettings';
 import layoutManager from 'components/layoutManager';
-import { EpisodeFilter, FeatureFilters, LibraryViewSettings, VideoBasicFilter } from 'types/library';
+import { EpisodeFilter, FeatureFilters, LibraryViewSettings, MatchFilter, VideoBasicFilter } from 'types/library';
 import { LibraryTab } from 'types/libraryTab';
 import type { AttributesOpts, DataAttributes } from 'types/dataAttributes';
 
 export const getVideoBasicFilter = (libraryViewSettings: LibraryViewSettings) => {
-    let isHd;
-
-    if (libraryViewSettings.Filters?.VideoBasicFilter?.includes(VideoBasicFilter.IsHD)) {
-        isHd = true;
-    }
-
-    if (libraryViewSettings.Filters?.VideoBasicFilter?.includes(VideoBasicFilter.IsSD)) {
-        isHd = false;
-    }
-
     return {
-        isHd,
-        is4K: libraryViewSettings.Filters?.VideoBasicFilter?.includes(VideoBasicFilter.Is4K) ?
-            true :
-            undefined,
         is3D: libraryViewSettings.Filters?.VideoBasicFilter?.includes(VideoBasicFilter.Is3D) ?
             true :
             undefined
@@ -135,6 +121,24 @@ export const getAlphaPickerQuery = (libraryViewSettings: LibraryViewSettings) =>
     };
 };
 
+/** The parameters are ones of Jellyfin+, so the SDK does not know them and they have to be passed on separately. */
+export const getJellyfinPlusQuery = (libraryViewSettings: LibraryViewSettings) => {
+    const match = libraryViewSettings.Filters?.Match;
+
+    return {
+        isMatched: match ? match === MatchFilter.Matched : undefined,
+        hasMultipleVersions: libraryViewSettings.Filters?.HasMultipleVersions || undefined,
+        resolutions: libraryViewSettings.Filters?.Resolutions?.join(',') || undefined,
+        dynamicRanges: libraryViewSettings.Filters?.DynamicRanges?.join(',') || undefined,
+        hasEdition: libraryViewSettings.Filters?.HasEdition,
+        hasStudio: libraryViewSettings.Filters?.HasStudio,
+        editionContains: libraryViewSettings.Filters?.Edition || undefined,
+        overviewContains: libraryViewSettings.Filters?.Overview || undefined,
+        studioContains: libraryViewSettings.Filters?.Studio || undefined,
+        tagContains: libraryViewSettings.Filters?.Tag || undefined
+    };
+};
+
 export const getFiltersQuery = (
     viewType: LibraryTab,
     libraryViewSettings: LibraryViewSettings
@@ -143,6 +147,7 @@ export const getFiltersQuery = (
         ...getFeatureFilters(libraryViewSettings),
         ...getEpisodeFilter(viewType, libraryViewSettings),
         ...getVideoBasicFilter(libraryViewSettings),
+        ...getJellyfinPlusQuery(libraryViewSettings),
         seriesStatus: libraryViewSettings?.Filters?.SeriesStatus,
         videoTypes: libraryViewSettings?.Filters?.VideoTypes,
         filters: libraryViewSettings?.Filters?.Status,

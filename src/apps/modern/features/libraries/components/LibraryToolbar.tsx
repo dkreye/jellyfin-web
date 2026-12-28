@@ -64,7 +64,8 @@ const LibraryToolbar: FC = () => {
     const isPending = itemsResult?.isPending ?? true;
     const totalRecordCount = itemsResult?.data?.TotalRecordCount ?? 0;
     const items = itemsResult?.data?.Items ?? [];
-    const hasFilterOptions = Object.values(viewSettings?.Filters ?? {}).some(f => !!f);
+    // False is a choice as well, for example without an edition
+    const hasFilterOptions = Object.values(viewSettings?.Filters ?? {}).some(f => !!f || f === false);
     const hasFilters = !!viewSettings?.Alphabet || hasFilterOptions;
     const { user } = useApi();
     const canCreateCollections = user?.Policy?.IsAdministrator || user?.Policy?.EnableCollectionManagement;
