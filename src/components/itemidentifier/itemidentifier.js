@@ -21,6 +21,7 @@ import 'material-design-icons-iconfont';
 import '../cardbuilder/card.scss';
 import toast from '../toast/toast';
 import template from './itemidentifier.template.html';
+import { getLookupInfo } from './getLookupInfo';
 import datetime from '../../scripts/datetime';
 
 const enableFocusTransform = !browser.slow && !browser.edge;
@@ -307,14 +308,16 @@ function showIdentificationForm(page, item) {
             html += '</div>';
         }
 
-        page.querySelector('#txtLookupName').value = '';
+        // The IDs stay empty: with one, the providers ignore the name and return the current match again
+        const lookupInfo = getLookupInfo(item);
+        page.querySelector('#txtLookupName').value = lookupInfo.name;
 
         if (item.Type === 'Person' || item.Type === 'BoxSet') {
             page.querySelector('.fldLookupYear').classList.add('hide');
             page.querySelector('#txtLookupYear').value = '';
         } else {
             page.querySelector('.fldLookupYear').classList.remove('hide');
-            page.querySelector('#txtLookupYear').value = '';
+            page.querySelector('#txtLookupYear').value = lookupInfo.year ?? '';
         }
 
         page.querySelector('.identifyProviderIds').innerHTML = html;
