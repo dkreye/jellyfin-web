@@ -145,6 +145,16 @@ export function canIdentify (user, item) {
         && !isLocalItem(item);
 }
 
+/** Item types of which the match with online databases can be removed. */
+export const UNMATCH_TYPES = [ 'Movie', 'Series', 'BoxSet' ];
+
+/** Checks whether the match with online databases can be removed. An item without one can still be told to stay so. */
+export function canUnmatch (user, item) {
+    return UNMATCH_TYPES.includes(item.Type)
+        && !item.IsUnmatched
+        && canIdentify(user, item);
+}
+
 export function canEditImages (user, item) {
     const itemType = item.Type;
 
@@ -358,6 +368,7 @@ export default {
     supportsAddingToPlaylist: supportsAddingToPlaylist,
     isLocalItem: isLocalItem,
     canIdentify: canIdentify,
+    canUnmatch,
     canEdit: canEdit,
     canEditImages: canEditImages,
     canEditSubtitles,

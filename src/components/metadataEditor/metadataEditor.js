@@ -19,7 +19,9 @@ import '../formdialog.scss';
 import '../../styles/clearbutton.scss';
 import '../../styles/flexstyles.scss';
 import './style.scss';
+import alert from '../alert';
 import toast from '../toast/toast';
+import { getErrorMessage } from '../../utils/errorMessage';
 import { appRouter } from '../router/appRouter';
 import template from './metadataEditor.template.html';
 import { BaseItemKind } from '@jellyfin/sdk/lib/generated-client/models/base-item-kind';
@@ -67,6 +69,9 @@ function submitUpdatedItem(form, item) {
         } else {
             afterContentTypeUpdated();
         }
+    }, async err => {
+        loading.hide();
+        alert(await getErrorMessage(err));
     });
 }
 

@@ -13,7 +13,7 @@ import dom from '../../utils/dom';
 import './multiSelect.scss';
 import alert from '../alert';
 import confirm from '../confirm/confirm';
-import itemHelper from '../itemHelper';
+import itemHelper, { UNMATCH_TYPES } from '../itemHelper';
 import datetime from '../../scripts/datetime';
 
 let selectedItems = [];
@@ -161,14 +161,26 @@ function alertText(options) {
     });
 }
 
-function isOnlyCollections(elements) {
+function isOnlyOfTypes(elements, types) {
     return elements.length > 0 && elements.every(element =>
-        dom.parentWithAttribute(element, 'data-id')?.getAttribute('data-type') === BaseItemKind.BoxSet);
+        types.includes(dom.parentWithAttribute(element, 'data-id')?.getAttribute('data-type')));
+}
+
+function unmatchItems(items, serverId) {
+    import('../unmatchdialog/unmatchdialog').then(({ showUnmatchDialog }) => showUnmatchDialog(items, serverId)).then(isChanged => {
+        if (isChanged) {
+            // Needs the selection
+            dispatchNeedsRefresh();
+            hideSelections();
+        }
+    }).catch(err => {
+        console.error('[multiSelect] failed to show the dialog to remove the match', err);
+    });
 }
 
 function deleteItems(apiClient, itemIds) {
     // Deleting a collection does not delete any media files
-    const onlyCollections = isOnlyCollections(selectedElements);
+    const onlyCollections = isOnlyOfTypes(selectedElements, [ BaseItemKind.BoxSet ]);
 
     return new Promise((resolve, reject) => {
         let msg = globalize.translate('ConfirmDeleteItem');
@@ -271,6 +283,14 @@ function showMenuForSelectedItems(e) {
                 });
             }
 
+            if (user.Policy.IsAdministrator && isOnlyOfTypes(selectedElements, UNMATCH_TYPES)) {
+                menuItems.push({
+                    name: globalize.translate('Unmatch'),
+                    id: 'unmatch',
+                    icon: 'link_off'
+                });
+            }
+
             import('../actionSheet/actionSheet').then((actionsheet) => {
                 actionsheet.show({
                     items: menuItems,
@@ -326,6 +346,12 @@ function showMenuForSelectedItems(e) {
                                 break;
                             case 'groupvideos':
                                 combineVersions(apiClient, items);
+                                break;
+                            case 'unmatch':
+                                unmatchItems(selectedElements.map(element => {
+                                    const card = dom.parentWithAttribute(element, 'data-id');
+                                    return { Id: card.getAttribute('data-id'), Type: card.getAttribute('data-type'), Name: firstItem.Name };
+                                }), serverId);
                                 break;
                             case 'markplayed':
                                 items.forEach(itemId => {
