@@ -910,7 +910,7 @@
     "WithoutStudio": "Ohne Studio",
     "WithStudio": "Mit Studio",
     "Unmatch": "Zuordnung aufheben",
-    "UnmatchHelp": "Entfernt die IDs, die Online-Angaben und die Online-Bilder, auch aus der NFO-Datei. Eigene Angaben in der NFO-Datei bleiben erhalten. Danach sucht weder ein Scan noch eine Aktualisierung der Metadaten online. Das ändert sich erst, wenn du den Eintrag selbst identifizierst oder „&lt;nomatch&gt;“ aus der NFO-Datei löschst.",
+    "UnmatchHelp": "Entfernt die IDs, die Online-Angaben und die Online-Bilder, auch aus der NFO-Datei. Eigene Angaben in der NFO-Datei bleiben erhalten. Danach ist der Eintrag gesperrt, weder ein Scan noch eine Aktualisierung der Metadaten sucht ihn online. Das ändert sich erst, wenn du ihn identifizierst oder die Sperre aufhebst.",
     "UnmatchFailed": "Bei {0} von {1} Einträgen ist es fehlgeschlagen",
     "UnmatchSuccess": "Zuordnung aufgehoben",
     "LabelUnmatchRemoveLocalImages": "Auch Bilder im Medienordner löschen",
