@@ -49,6 +49,8 @@ Filter in Film- und Serienbibliotheken
 Zuordnung (Fix)
 - "Zuordnung aufheben" neben "Identifizieren", auch für mehrere
   ausgewählte Einträge.
+- Lehnt der Server Identifizieren, Aufheben oder Bearbeiten ab, steht der
+  Grund in einer Meldung. Der Dialog bleibt offen.
 - Der Dialog "Identifizieren" ist mit Name und Jahr aus dem Dateinamen
   vorbelegt, bei Serien aus dem Ordner.
 

@@ -19,7 +19,9 @@ import '../../elements/emby-button/paper-icon-button-light';
 import '../formdialog.scss';
 import 'material-design-icons-iconfont';
 import '../cardbuilder/card.scss';
+import alert from '../alert';
 import toast from '../toast/toast';
+import { getErrorMessage } from '../../utils/errorMessage';
 import template from './itemidentifier.template.html';
 import { getLookupInfo } from './getLookupInfo';
 import datetime from '../../scripts/datetime';
@@ -276,10 +278,9 @@ function submitIdentficationResult(page) {
         loading.hide();
 
         dialogHelper.close(page);
-    }, () => {
+    }, async err => {
         loading.hide();
-
-        dialogHelper.close(page);
+        alert(await getErrorMessage(err));
     });
 }
 

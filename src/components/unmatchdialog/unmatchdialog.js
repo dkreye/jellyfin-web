@@ -1,10 +1,12 @@
 import escapeHtml from 'escape-html';
 
+import alert from '../alert';
 import dialogHelper from '../dialogHelper/dialogHelper';
 import layoutManager from '../layoutManager';
 import loading from '../loading/loading';
 import toast from '../toast/toast';
 import globalize from '../../lib/globalize';
+import { getErrorMessage } from '../../utils/errorMessage';
 import { ServerConnections } from 'lib/jellyfin-apiclient';
 
 import '../../elements/emby-button/emby-button';
@@ -44,10 +46,10 @@ function getHtml(items) {
 
 /**
  * Removes the match of items, one after the other, as each one may need data of the online databases.
- * @returns {Promise<number>} The number of items that failed.
+ * @returns {Promise<unknown[]>} The errors of the items that failed.
  */
 async function unmatch(apiClient, items, removeLocalImages) {
-    let failedCount = 0;
+    const errors = [];
     for (const item of items) {
         try {
             await apiClient.ajax({
@@ -56,11 +58,11 @@ async function unmatch(apiClient, items, removeLocalImages) {
             });
         } catch (err) {
             console.error('[unmatchDialog] failed to remove the match of', item.Id, err);
-            failedCount++;
+            errors.push(err);
         }
     }
 
-    return failedCount;
+    return errors;
 }
 
 /**
@@ -90,14 +92,18 @@ export function showUnmatchDialog(items, serverId) {
         loading.show();
 
         const removeLocalImages = dlg.querySelector('.chkRemoveLocalImages').checked;
-        unmatch(ServerConnections.getApiClient(serverId), items, removeLocalImages).then(failedCount => {
-            isChanged = failedCount < items.length;
-            toast(failedCount ?
-                globalize.translate('UnmatchFailed', failedCount, items.length) :
-                globalize.translate('UnmatchSuccess'));
-        }).finally(() => {
+        unmatch(ServerConnections.getApiClient(serverId), items, removeLocalImages).then(async errors => {
+            isChanged ||= errors.length < items.length;
             loading.hide();
-            dialogHelper.close(dlg);
+            if (!errors.length) {
+                toast(globalize.translate('UnmatchSuccess'));
+                dialogHelper.close(dlg);
+                return;
+            }
+
+            dlg.querySelector('.btnSubmit').disabled = false;
+            const reason = await getErrorMessage(errors[0]);
+            alert(items.length === 1 ? reason : `${globalize.translate('UnmatchFailed', errors.length, items.length)}: ${reason}`);
         });
     });
 
