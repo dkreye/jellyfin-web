@@ -46,6 +46,10 @@ Filter in Film- und Serienbibliotheken
 - Auflösung, Dynamikumfang, Edition und Beschreibung sind eigene
   Abschnitte. In der Musik bleiben bei Interpreten die alten Listen.
 
+Mehrteilige Videos
+- Fortsetzen startet in dem Teil, in dem die Wiedergabe endete. Der
+  Server rechnet mit der Laufzeit aller Teile.
+
 Zuordnung (Fix)
 - "Zuordnung aufheben" neben "Identifizieren", auch für mehrere
   ausgewählte Einträge.

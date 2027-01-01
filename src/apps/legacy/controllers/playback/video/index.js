@@ -1927,10 +1927,12 @@ export default function (view) {
     };
 
     nowPlayingPositionSlider.getMarkerInfo = function () {
+        // The runtime of the item is that of all its parts
+        const runtimeTicks = (currentPlayer && playbackManager.duration(currentPlayer)) || currentItem?.RunTimeTicks;
         // use markers based on chapters
         return currentItem?.Chapters?.map(currentChapter => ({
             name: currentChapter.Name,
-            progress: currentChapter.StartPositionTicks / currentItem.RunTimeTicks
+            progress: currentChapter.StartPositionTicks / runtimeTicks
         })) || [];
     };
 

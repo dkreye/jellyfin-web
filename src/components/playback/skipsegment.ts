@@ -150,7 +150,7 @@ class SkipSegment extends PlaybackSubscriber {
 
     onPromptSkip(e: Event, segment: MediaSegmentDto) {
         if (this.player && segment.EndTicks != null
-            && segment.EndTicks >= this.playbackManager.currentItem(this.player).RunTimeTicks
+            && segment.EndTicks >= this.playbackManager.duration(this.player)
             && this.playbackManager.getNextItem()
             && userSettings.enableNextVideoInfoOverlay()
         ) {

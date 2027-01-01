@@ -15,6 +15,7 @@ import appSettings from '../../scripts/settings/appSettings';
 import itemHelper from '../itemHelper';
 import { pluginManager } from '../pluginManager';
 import PlayQueueManager from './playqueuemanager';
+import { getPartAt } from './parts';
 import * as userSettings from '../../scripts/settings/userSettings';
 import globalize from '../../lib/globalize';
 import loading from '../loading/loading';
@@ -2145,6 +2146,10 @@ export class PlaybackManager {
             items = await translateItemsForPlayback(items, options);
             // Add any additional parts for movies or episodes
             items = await getAdditionalParts(items, options.mediaSourceId, options.startIndex || 0);
+            // The position is that in the whole video, so the part that holds it has to be started
+            const startParts = items[options.startIndex || 0];
+            const startPart = options.startPositionTicks && startParts?.length > 1 ?
+                getPartAt(startParts, options.startPositionTicks, options.mediaSourceId) : null;
             // Adjust the start index for additional parts added to the queue
             if (options.startIndex) {
                 let adjustedStartIndex = 0;
@@ -2153,6 +2158,12 @@ export class PlaybackManager {
                 }
 
                 options.startIndex = adjustedStartIndex;
+            }
+            if (startPart?.index) {
+                options.startIndex = (options.startIndex || 0) + startPart.index;
+                options.startPositionTicks = startPart.positionTicks;
+                // That is a version of the first part
+                options.mediaSourceId = null;
             }
             // getAdditionalParts returns an array of arrays of items, so flatten it
             items = items.flat();
@@ -3562,7 +3573,8 @@ export class PlaybackManager {
 
             if (streamInfo && isServerItem(streamInfo.item)) {
                 if (player.supportsProgress === false && state.PlayState && !state.PlayState.PositionTicks) {
-                    state.PlayState.PositionTicks = streamInfo.item.RunTimeTicks;
+                    // The runtime of the item is that of all its parts
+                    state.PlayState.PositionTicks = streamInfo.mediaSource?.RunTimeTicks || streamInfo.item.RunTimeTicks;
                 }
 
                 // only used internally as a safeguard to avoid reporting other events to the server after playback stopped
